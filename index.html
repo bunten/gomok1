@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五目並べ（スマホ対応）</title>
+<style>
+  body { font-family: sans-serif; text-align: center; margin: 0; padding: 0; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 1px;
+    max-width: 95vw;
+    margin: 20px auto;
+  }
+  .cell {
+    width: 100%;
+    aspect-ratio: 1 / 1; /* 正方形に保つ */
+    border: 1px solid #333;
+    line-height: 1;
+    text-align: center;
+    font-size: calc(20px + 1vw);
+    cursor: pointer;
+    user-select: none;
+  }
+  #controls {
+    margin: 20px auto;
+    font-size: 1.2em;
+  }
+  input[type=range] { width: 80%; max-width: 300px; }
+  button { font-size: 1em; padding: 10px 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>五目並べ（スマホ対応）</h1>
+<div id="board"></div>
+
+<div id="controls">
+  <label>AI難易度: <span id="levelText">3</span></label><br>
+  <input type="range" id="level" min="1" max="5" value="3"><br>
+  <button id="reset">リセット</button>
+</div>
+
+<script>
+const size = 15;
+let board = [];
+let level = 3;
+let gameOver = false;
+
+const boardDiv = document.getElementById('board');
+const levelSlider = document.getElementById('level');
+const levelText = document.getElementById('levelText');
+const resetBtn = document.getElementById('reset');
+
+function createBoard() {
+    boardDiv.innerHTML = '';
+    board = [];
+    for(let y=0; y<size; y++){
+        board[y] = [];
+        for(let x=0; x<size; x++){
+            board[y][x] = '';
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.x = x;
+            cell.dataset.y = y;
+            cell.addEventListener('click', playerMove);
+            boardDiv.appendChild(cell);
+        }
+    }
+    gameOver = false;
+}
+
+function playerMove(e) {
+    if(gameOver) return;
+    const x = parseInt(e.target.dataset.x);
+    const y = parseInt(e.target.dataset.y);
+    if(board[y][x] !== '') return;
+    board[y][x] = '●';
+    e.target.textContent = '●';
+    if(checkWin(x,y,'●')) { alert('あなたの勝ち！'); gameOver=true; return; }
+    setTimeout(aiMove, 200);
+}
+
+function aiMove() {
+    if(gameOver) return;
+    const move = getBestMove(level);
+    board[move.y][move.x] = '○';
+    document.querySelector(`.cell[data-x="${move.x}"][data-y="${move.y}"]`).textContent = '○';
+    if(checkWin(move.x,move.y,'○')) { alert('AIの勝ち！'); gameOver=true; }
+}
+
+function getBestMove(depth) {
+    let empty = [];
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(board[y][x]==='') empty.push({x,y});
+    if(depth>=4){
+        for(const cell of empty){
+            board[cell.y][cell.x]='○';
+            if(checkWin(cell.x,cell.y,'○')){ board[cell.y][cell.x]=''; return cell; }
+            board[cell.y][cell.x]='';
+        }
+        for(const cell of empty){
+            board[cell.y][cell.x]='●';
+            if(checkWin(cell.x,cell.y,'●')){ board[cell.y][cell.x]=''; return cell; }
+            board[cell.y][cell.x]='';
+        }
+    }
+    return empty[Math.floor(Math.random()*empty.length)];
+}
+
+function checkWin(x,y,piece) {
+    const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+    for(const [dx,dy] of dirs){
+        let count=1;
+        for(let d=1;d<5;d++){
+            const nx=x+dx*d, ny=y+dy*d;
+            if(nx<0||ny<0||nx>=size||ny>=size||board[ny][nx]!==piece) break;
+            count++;
+        }
+        for(let d=1;d<5;d++){
+            const nx=x-dx*d, ny=y-dy*d;
+            if(nx<0||ny<0||nx>=size||ny>=size||board[ny][nx]!==piece) break;
+            count++;
+        }
+        if(count>=5) return true;
+    }
+    return false;
+}
+
+levelSlider.addEventListener('input', ()=>{
+    level = parseInt(levelSlider.value);
+    levelText.textContent = level;
+});
+resetBtn.addEventListener('click', createBoard);
+
+createBoard();
+</script>
+</body>
+</html>
