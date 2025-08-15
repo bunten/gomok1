@@ -5,30 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>五目並べ（スマホ対応）</title>
 <style>
-  body { font-family: sans-serif; text-align: center; margin: 0; padding: 0; }
+body { 
+  font-family: sans-serif; 
+  text-align: center; 
+  margin: 0; 
+  padding: 0; 
+  background-color: #f0f0f0;
+}
+
+h1 {
+  font-size: 1.5em;
+  margin: 15px 0;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 1px;
+  max-width: 90vw; 
+  margin: 10px auto;
+  background-color: #333;
+}
+
+.cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: #fff;
+  line-height: 1;
+  text-align: center;
+  font-size: calc(14px + 1vw);
+  cursor: pointer;
+  user-select: none;
+}
+
+#controls {
+  margin: 15px auto;
+  font-size: 1em;
+}
+
+input[type=range] { 
+  width: 80%; 
+  max-width: 300px; 
+}
+
+button { 
+  font-size: 1em; 
+  padding: 10px 20px; 
+  margin-top: 10px; 
+  cursor: pointer;
+}
+
+/* スマホ専用調整 */
+@media (max-width: 600px) {
   #board {
-    display: grid;
-    grid-template-columns: repeat(15, 1fr);
-    gap: 1px;
-    max-width: 95vw;
-    margin: 20px auto;
+    max-width: 95vw;      
+    gap: 0.5px;           
+    margin: 10px auto;    
   }
+
   .cell {
-    width: 100%;
-    aspect-ratio: 1 / 1; /* 正方形に保つ */
-    border: 1px solid #333;
-    line-height: 1;
-    text-align: center;
-    font-size: calc(20px + 1vw);
-    cursor: pointer;
-    user-select: none;
+    font-size: calc(12px + 1vw); 
   }
+
   #controls {
-    margin: 20px auto;
-    font-size: 1.2em;
+    font-size: 0.9em;
+    margin: 10px auto;
   }
-  input[type=range] { width: 80%; max-width: 300px; }
-  button { font-size: 1em; padding: 10px 20px; margin-top: 10px; }
+
+  input[type=range] {
+    width: 90%;
+  }
+
+  button {
+    font-size: 0.9em;
+    padding: 8px 16px;
+  }
+}
 </style>
 </head>
 <body>
